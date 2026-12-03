@@ -1,0 +1,20 @@
+{
+  "features": [
+    "level",
+    "level_lag1",
+    "level_lag2",
+    "level_lag3",
+    "level_lag7",
+    "level_lag14",
+    "level_lag30",
+    "level_diff1",
+    "level_diff7",
+    "doy_sin",
+    "doy_cos",
+    "month"
+  ],
+  "columns": [],
+  "horizon": 7,
+  "target": "water_level",
+  "data_type": "water-level-only real dataset"
+}

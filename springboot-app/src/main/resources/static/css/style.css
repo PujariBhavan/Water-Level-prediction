@@ -1,0 +1,19 @@
+:root{--bg:#f3f6fa;--card:#fff;--ink:#16324f;--mut:#5f7387;--pri:#0b6fa4;--ok:#1b8a5a;--warn:#d98e04;--bad:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+nav{background:var(--ink);padding:0 24px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+nav .brand{color:#fff;font-weight:700;margin-right:18px;padding:14px 0}
+nav a{color:#c9d8e6;text-decoration:none;padding:15px 12px;font-size:14px}nav a.active,nav a:hover{color:#fff;border-bottom:3px solid #4fb3e8}
+main{max-width:1150px;margin:24px auto;padding:0 18px}h1{font-size:24px;margin:0 0 16px}h2{font-size:17px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.card{background:var(--card);border-radius:10px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:18px}
+.grid .card{margin:0}.kpi{font-size:28px;font-weight:700}.lbl{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid #e5ebf1;text-align:left}th{background:#eef3f8}
+tr.best td{background:#e6f6ee;font-weight:600}tr.base td{color:var(--mut);font-style:italic}
+.badge{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700;color:#fff;display:inline-block}
+.NORMAL{background:var(--ok)}.FLOOD{background:var(--bad)}.SCARCITY{background:var(--warn)}.NODATA{background:#888}
+form.inline{display:flex;gap:12px;flex-wrap:wrap;align-items:end}label{font-size:13px;color:var(--mut);display:block;margin-bottom:4px}
+input,select{padding:9px;border:1px solid #c5d2de;border-radius:6px;font-size:14px}
+button{background:var(--pri);color:#fff;border:0;padding:10px 20px;border-radius:6px;font-size:14px;cursor:pointer}button:hover{opacity:.9}
+.err{background:#fdecea;color:#8a1f11;padding:10px 14px;border-radius:6px;margin-bottom:14px}.ok{background:#e6f6ee;color:#14633f;padding:10px 14px;border-radius:6px;margin-bottom:14px}
+img.rep{max-width:100%;border-radius:6px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+.note{font-size:13px;color:var(--mut)}canvas{max-height:360px}

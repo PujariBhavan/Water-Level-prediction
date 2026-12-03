@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Dashboard - Water Level Predictor</title>
+<link rel="stylesheet" href="/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2"></script></head>
+<body>
+<div th:replace="~{fragments :: nav('home')}"></div>
+<main>
+  <h1>Reservoir Dashboard</h1>
+  <div class="grid">
+    <div class="card"><div class="lbl">Latest water level</div>
+      <div class="kpi"><span th:text="${latest != null} ? ${#numbers.formatDecimal(latest.waterLevel,1,2)} + ' m' : '-'">-</span></div>
+      <div class="note" th:text="${latest != null} ? ${latest.recordDate} : ''"></div></div>
+    <div class="card"><div class="lbl">Current status</div>
+      <div style="margin-top:10px"><span class="badge" th:classappend="${alert.startsWith('FLOOD')} ? 'FLOOD' : (${alert.startsWith('WATER')} ? 'SCARCITY' : (${alert=='NORMAL'} ? 'NORMAL' : 'NODATA'))" th:text="${alert}">NORMAL</span></div>
+      <div class="note">Flood &ge; 178.8 m, scarcity &le; 170 m</div></div>
+    <div class="card"><div class="lbl">Records in database</div><div class="kpi" th:text="${count}">0</div>
+      <div class="note" th:if="${first != null}" th:text="'since ' + ${first}"></div></div>
+    <div class="card"><div class="lbl">Today's rainfall / inflow</div>
+      <div class="kpi" style="font-size:20px" th:if="${latest != null}"
+           th:text="${latest.rainfall} + ' mm / ' + ${latest.inflow} + ' MCM'"></div></div>
+  </div>
+
+  <div class="card"><h2>Water level - available history</h2><p id="histEmpty" class="note" hidden>No observations are stored yet. Open Upload Data and import a real reservoir CSV to display this graph.</p><canvas id="hist"></canvas></div>
+  <div class="card"><h2>Rainfall vs inflow vs outflow - last 180 days</h2><p id="flowsEmpty" class="note" hidden>No observations are stored yet. Upload records containing rainfall, inflow, and outflow to display this graph.</p><canvas id="flows"></canvas></div>
+
+  <div class="card"><h2>Recent predictions (stored in the active database)</h2>
+    <table><tr><th>Made at</th><th>Base date</th><th>Target date</th><th>Model</th><th>Current</th><th>Predicted</th><th>Alert</th></tr>
+      <tr th:each="p : ${recent}"><td th:text="${#temporals.format(p.createdAt,'dd-MM-yyyy HH:mm')}"></td>
+        <td th:text="${p.baseDate}"></td><td th:text="${p.targetDate}"></td><td th:text="${p.modelName}"></td>
+        <td th:text="${#numbers.formatDecimal(p.currentLevel,1,2)}"></td><td th:text="${#numbers.formatDecimal(p.predictedLevel,1,2)}"></td>
+        <td th:text="${p.alertStatus}"></td></tr>
+      <tr th:if="${#lists.isEmpty(recent)}"><td colspan="7" class="note">No predictions yet - open the Predict page.</td></tr></table></div>
+</main>
+<script>
+fetch('/api/history?days=5000').then(r=>{if(!r.ok) throw new Error('Could not load history'); return r.json();}).then(d=>{
+  if(!Array.isArray(d) || d.length===0){
+    document.getElementById('hist').hidden=true; document.getElementById('flows').hidden=true;
+    document.getElementById('histEmpty').hidden=false; document.getElementById('flowsEmpty').hidden=false; return;
+  }
+  new Chart(document.getElementById('hist'),{type:'line',
+    data:{labels:d.map(x=>x.recordDate),datasets:[{label:'Water level (m)',data:d.map(x=>x.waterLevel),borderColor:'#0b6fa4',pointRadius:0,borderWidth:1.6,fill:false}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:12}}}}});
+  // Show the latest 180 records that actually contain at least one flow/weather measurement.
+  // The water-level CSV can extend to 2025 while the available rainfall CSV ends earlier.
+  const e=d.filter(x=>x.rainfall!=null || x.inflow!=null || x.outflow!=null).slice(-180);
+  const flowsCanvas=document.getElementById('flows');
+  const flowsEmpty=document.getElementById('flowsEmpty');
+  if(e.length===0){
+    flowsCanvas.hidden=true;
+    flowsEmpty.hidden=false;
+    flowsEmpty.textContent='No rainfall, inflow, or outflow measurements are available in the loaded records.';
+  } else {
+    const hasRain=e.some(x=>x.rainfall!=null);
+    const hasInflow=e.some(x=>x.inflow!=null);
+    const hasOutflow=e.some(x=>x.outflow!=null);
+    flowsEmpty.hidden=false;
+    flowsEmpty.textContent=[
+      hasRain ? 'Rainfall data available.' : 'Rainfall data unavailable for these dates.',
+      hasInflow ? 'Inflow data available.' : 'Inflow data not provided in the uploaded dataset.',
+      hasOutflow ? 'Outflow data available.' : 'Outflow data not provided in the uploaded dataset.'
+    ].join(' ');
+    new Chart(flowsCanvas,{data:{labels:e.map(x=>x.recordDate),datasets:[
+      {type:'bar',label:'Rainfall (mm)',data:e.map(x=>x.rainfall),backgroundColor:'#7fb8e0',yAxisID:'y'},
+      {type:'line',label:'Inflow (MCM/day)',data:e.map(x=>x.inflow),borderColor:'#1b8a5a',pointRadius:0,yAxisID:'y1'},
+      {type:'line',label:'Outflow (MCM/day)',data:e.map(x=>x.outflow),borderColor:'#c0392b',pointRadius:0,yAxisID:'y1'}]},
+      options:{responsive:true,maintainAspectRatio:false,scales:{x:{ticks:{maxTicksLimit:10}},y:{position:'left'},y1:{position:'right',grid:{drawOnChartArea:false}}}}});
+  }
+}).catch(()=>{document.getElementById('hist').hidden=true;document.getElementById('flows').hidden=true;document.getElementById('histEmpty').hidden=false;document.getElementById('flowsEmpty').hidden=false;});
+</script>
+</body></html>

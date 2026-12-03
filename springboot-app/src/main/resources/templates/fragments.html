@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="nav(active)">
+  <span class="brand">&#128167; Water Level Predictor</span>
+  <a href="/" th:classappend="${active=='home'} ? 'active'">Dashboard</a>
+  <a href="/predict" th:classappend="${active=='predict'} ? 'active'">Predict</a>
+  <a href="/models" th:classappend="${active=='models'} ? 'active'">Model Comparison</a>
+  <a href="/upload" th:classappend="${active=='upload'} ? 'active'">Upload Data</a>
+</nav>
+</body>
+</html>

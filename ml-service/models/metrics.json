@@ -1,0 +1,50 @@
+{
+  "horizon_days": 7,
+  "best_model": "LightGBM",
+  "train_rows": 5168,
+  "test_rows": 1292,
+  "n_features": 12,
+  "results": {
+    "Naive baseline (persistence)": {
+      "MAE": 1.162368224458204,
+      "RMSE": 2.4395538397271026,
+      "R2": 0.9266487932593591,
+      "MAPE": 0.4493796887273018,
+      "train_seconds": 0.0
+    },
+    "Linear Regression": {
+      "MAE": 1.1845895970580094,
+      "RMSE": 2.339454851646795,
+      "R2": 0.9325447454890192,
+      "MAPE": 0.45792211491737556,
+      "train_seconds": 0.01,
+      "alert_accuracy": null
+    },
+    "Random Forest": {
+      "MAE": 1.3312022556702854,
+      "RMSE": 3.0067050478912978,
+      "R2": 0.8885787305797218,
+      "MAPE": 0.5104111978860846,
+      "train_seconds": 2.58,
+      "alert_accuracy": null
+    },
+    "XGBoost": {
+      "MAE": 1.4539474118343054,
+      "RMSE": 3.8352399814332507,
+      "R2": 0.818710965147236,
+      "MAPE": 0.5550812552730959,
+      "train_seconds": 0.13,
+      "alert_accuracy": null
+    },
+    "LightGBM": {
+      "MAE": 1.0373810426466128,
+      "RMSE": 1.932351468459222,
+      "R2": 0.9539787202071061,
+      "MAPE": 0.4011958506932583,
+      "train_seconds": 0.19,
+      "alert_accuracy": null
+    }
+  },
+  "data_type": "real water-level observations; date gaps excluded",
+  "alert_thresholds_configured": false
+}

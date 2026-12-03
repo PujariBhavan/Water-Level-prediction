@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Model comparison</title><link rel="stylesheet" href="/css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2"></script></head>
+<body>
+<div th:replace="~{fragments :: nav('models')}"></div>
+<main>
+  <h1>Algorithm comparison</h1>
+  <div class="err" th:if="${error}" th:text="${error}"></div>
+  <div class="card" th:unless="${error}">
+    <h2>Performance on unseen test data (<span th:text="${testRows}"></span> days, 2022-2023) - <span th:text="${horizon}"></span>-day-ahead forecast</h2>
+    <table><tr><th>Algorithm</th><th>MAE (m)</th><th>RMSE (m)</th><th>R&sup2;</th><th>MAPE (%)</th><th>Alert accuracy (%)</th><th>Train time (s)</th></tr>
+      <tr th:each="r : ${rows}" th:classappend="${r.best()} ? 'best' : (${r.baseline()} ? 'base')">
+        <td th:text="${r.name()} + (${r.best()} ? '  &#9733; best' : '')"></td>
+        <td th:text="${#numbers.formatDecimal(r.mae(),1,4)}"></td><td th:text="${#numbers.formatDecimal(r.rmse(),1,4)}"></td>
+        <td th:text="${#numbers.formatDecimal(r.r2(),1,4)}"></td><td th:text="${#numbers.formatDecimal(r.mape(),1,4)}"></td>
+        <td th:text="${#numbers.formatDecimal(r.alertAccuracy(),1,1)}"></td><td th:text="${r.seconds()}"></td></tr></table>
+    <p class="note">Lower MAE / RMSE / MAPE is better; R&sup2; closer to 1 is better. "Naive baseline" just says tomorrow's level = today's level; a useful model must beat it.</p>
+  </div>
+  <div class="card"><h2>Actual vs predicted (test period)</h2><canvas id="bt"></canvas></div>
+  <div class="two">
+    <div class="card"><h2>Correlation matrix</h2><img class="rep" src="/img/correlation_matrix.png" alt="correlation"></div>
+    <div class="card"><h2>Top features (best model)</h2><img class="rep" src="/img/feature_importance.png" alt="importance"></div>
+  </div>
+</main>
+<script>
+fetch('/api/backtest').then(r=>r.json()).then(d=>{
+  const colors={'Linear Regression':'#e67e22','Random Forest':'#27ae60','XGBoost':'#8e44ad','LightGBM':'#2980b9'};
+  const ds=[{label:'Actual',data:d.actual,borderColor:'#000',borderWidth:2.2,pointRadius:0}];
+  Object.keys(colors).forEach(k=>{ if(d[k]) ds.push({label:k,data:d[k],borderColor:colors[k],borderWidth:1,pointRadius:0}); });
+  new Chart(document.getElementById('bt'),{type:'line',data:{labels:d.date,datasets:ds},options:{scales:{x:{ticks:{maxTicksLimit:12}}}}});
+}).catch(()=>{});
+</script>
+</body></html>

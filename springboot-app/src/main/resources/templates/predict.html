@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Predict - Water Level Predictor</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+<div th:replace="~{fragments :: nav('predict')}"></div>
+<main>
+  <h1>Predict future water level (7 days ahead)</h1>
+  <div class="card">
+    <h2>Data availability</h2>
+    <p>Latest observation currently stored: <strong th:text="${hasData} ? ${latestDate} : 'No observations loaded'"></strong>. Today's date: <strong th:text="${today}"></strong>.</p>
+    <div class="err" th:unless="${hasData}"><strong>No data in MySQL yet.</strong> Open Upload Data and import a real CSV for one reservoir. The app will not pretend today's date is an actual water-level observation.</div>
+    <div class="err" th:if="${hasData and dataStale}">
+      <strong>Latest observation is older than 30 days.</strong> Stored data ends on <span th:text="${latestDate}"></span>.
+      A forecast from that date is historical, not a forecast for today. Upload recent real observations to forecast current conditions.
+    </div>
+    <p class="ok" th:if="${hasData and !dataStale}">The latest stored observation is within the last 30 days. Verify that it is a real observation for the reservoir you intend to forecast.</p>
+  </div>
+  <div class="card">
+    <form class="inline" method="post" action="/predict">
+      <div><label>Base date (must be an observed date with 30 earlier observations)</label>
+        <select name="date" required th:disabled="${!hasEnoughHistory}">
+          <option value="" th:if="${!hasEnoughHistory}">No eligible dates — upload at least 31 observations</option>
+          <option th:each="d : ${allowedDates}" th:value="${d}" th:text="${d}" th:selected="${d == date}"></option>
+        </select></div>
+      <div><label>Algorithm</label>
+        <select name="modelName"><option th:each="m : ${modelNames}" th:value="${m}" th:text="${m == 'all'} ? 'All 4 algorithms' : ${m}"></option></select></div>
+      <button type="submit" th:disabled="${!hasEnoughHistory}">Predict</button>
+    </form>
+    <p class="note">Allowed base dates are actual dates in MySQL that have at least 30 earlier observations. The app uses up to 45 available records ending on the selected base date and predicts the level 7 calendar days later. The target date may be after the latest observation; it is a prediction, not an actual measurement. Upload recent real data to make a current forecast.</p>
+  </div>
+  <div class="err" th:if="${error}" th:text="${error}"></div>
+  <div class="card" th:if="${result}">
+    <h2>Forecast for <span th:text="${result.targetDate()}"></span></h2>
+    <p>Level on <b th:text="${result.currentDate()}"></b>: <b th:text="${#numbers.formatDecimal(result.currentLevel(),1,2)} + ' m'"></b></p>
+    <table><tr><th>Algorithm</th><th>Predicted level (m)</th><th>Change (m)</th><th>Alert</th></tr>
+      <tr th:each="p : ${result.predictions()}" th:classappend="${p.model() == result.bestModel()} ? 'best'">
+        <td th:text="${p.model()} + (${p.model() == result.bestModel()} ? '  (best on test data)' : '')"></td>
+        <td th:text="${#numbers.formatDecimal(p.predictedLevel(),1,3)}"></td>
+        <td th:text="${#numbers.formatDecimal(p.predictedLevel() - result.currentLevel(),1,3)}"></td>
+        <td><span class="badge" th:classappend="${p.alert().startsWith('FLOOD')} ? 'FLOOD' : (${p.alert().startsWith('WATER')} ? 'SCARCITY' : 'NORMAL')" th:text="${p.alert()}"></span></td></tr></table>
+  </div>
+  <div class="card" th:if="${recent != null}"><h2>Prediction history</h2>
+    <table><tr><th>Made at</th><th>Base</th><th>Target</th><th>Model</th><th>Predicted</th><th>Alert</th></tr>
+      <tr th:each="p : ${recent}"><td th:text="${#temporals.format(p.createdAt,'dd-MM-yyyy HH:mm')}"></td><td th:text="${p.baseDate}"></td>
+        <td th:text="${p.targetDate}"></td><td th:text="${p.modelName}"></td><td th:text="${#numbers.formatDecimal(p.predictedLevel,1,2)}"></td><td th:text="${p.alertStatus}"></td></tr></table></div>
+</main></body></html>
